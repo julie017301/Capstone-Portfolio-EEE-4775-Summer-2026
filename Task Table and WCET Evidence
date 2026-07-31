@@ -1,0 +1,14 @@
+Task Table:
+
+Path     |_________Idle______|________Loaded_______|______Comment out YIELD______|
+       	 |
+Semaphore|	2194us	         |	     10307us	     |	   2192us
+	     |
+Notif    |	32 us	           |	     17706us	     |	   31us
+
+WCET Evidence is found in the images sent in the repository
+
+Capturing latency with Wokwi's Logic Analyzer:
+Total interrupt response time = 6.333693 − 6.333678 = 0.000015s = 15 us
+
+Bottom-half wake latency: 12.11691 − 12.11688 = 3 us

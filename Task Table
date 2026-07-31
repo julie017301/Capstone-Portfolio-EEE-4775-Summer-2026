@@ -1,8 +1,0 @@
-Task Table:
-
-Path     |_________Idle______|________Loaded_______|______Comment out YIELD______|
-       	 |
-Semaphore|	2194us	         |	     10307us	     |	   2192us
-	       |
-Notif    |	32 us	           |	     17706us	     |	   31us
-
