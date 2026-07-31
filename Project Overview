@@ -1,0 +1,16 @@
+Application 3 - Interrupts and Bottom-half pattern
+	An interrupt-driven emergency-stop (E-STOP) built on an ESP32 running FreeRTOS. A physical button on GPIO18 triggers a hardware ISR, 
+which signals two independent bottom-half tasks through two different FreeRTOS primitives, a binary semaphore and a direct task notification, 
+so the two paths can be measured against each other instead of chosen by assumption. 
+Every run is instrumented on GPIO19 and cross-checked with Wokwi's logic analyzer, so the latency numbers below are measured, not estimated.
+One background task accounts for the entire load penalty. Under load, the semaphore path slows 4.69x and the notification path slows 553x. 
+The bottom-half tasks run at priority 12; only the 10 ms periodic task at priority 15 outranks them and can preempt mid-wake. 
+The three lower-priority background tasks (10, 5, 2) cannot touch the result.
+This isolates the system's actual latency bottleneck to a single, identifiable task rather than load as a vague category.
+Removing the ISR's yield request produced a smaller effect than the rule predicts (1–2 µs), which is itself the finding. 
+The documented rule is that an ISR working a higher-priority task must call portYIELD_FROM_ISR() to force an immediate context switch on exit;
+skipping it should leave the woken task ready until the next scheduler tick. That the measured delta was small under these test conditions doesn't mean the rule is safe to skip in general, 
+that means this particular test window likely already had a scheduling point imminent.
+This design is appropriate as a class exercise and as a non-safety-rated interlock, 
+but a fielded industrial E-STOP would need to satisfy ISO 13850 and IEC 60204-1, both of which require a hardwired, 
+monitored stop function independent of any microcontroller or firmware. 
